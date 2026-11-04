@@ -16,11 +16,12 @@ data class Lyrics(
     @SerialName("albumName") val albumName: String?,
     @SerialName("plainLyrics") val plainLyrics: String?,
     @SerialName("syncedLyrics") val syncedLyrics: String?,
-    @SerialName("duration") val duration: Double,
+    @SerialName("duration") val duration: Double?,
     @SerialName("instrumental") val instrumental: Boolean?,
 ) : Parcelable {
     /** [duration] in readable format. */
     fun getFormattedDuration(): String {
+        if (duration == null) return "--:--"
         val hours = (duration / 3600).toInt()
         val minutes = ((duration % 3600) / 60).toInt()
         val seconds = (duration % 60).toInt()
@@ -31,6 +32,7 @@ data class Lyrics(
     }
 
     fun getFormatAsLrcDuration(): String {
+        if (duration == null) return "--:--"
         val minutes = (duration / 60).toInt()
         val seconds = duration.toInt() % 60
         return String.format(Locale.US, "%02d:%02d", minutes, seconds)

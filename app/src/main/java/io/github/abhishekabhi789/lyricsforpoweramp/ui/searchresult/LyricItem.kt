@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.outlined.Album
 import androidx.compose.material.icons.outlined.Audiotrack
@@ -185,7 +186,7 @@ fun LyricItem(
                 trackDuration?.takeIf { it > 0 }?.let { duration ->
                     Spacer(Modifier.width(8.dp))
                     val difference = remember(duration, lyrics.duration) {
-                        lyrics.duration.toInt() - duration
+                        lyrics.duration?.minus(duration)?.toInt()
                     }
                     val bgColor = MaterialTheme.colorScheme.secondaryContainer
                     Surface(
@@ -201,19 +202,29 @@ fun LyricItem(
                                 .wrapContentWidth()
                                 .padding(horizontal = 4.dp)
                         ) {
-                            if (difference == 0) {
-                                Icon(
-                                    imageVector = Icons.Default.Done,
-                                    contentDescription = stringResource(R.string.result_same_duration),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            } else {
-                                val text = buildString {
-                                    append(if (difference > 0) '+' else '-')
-                                    append(abs(difference))
-                                    append('s')
+                            when (difference) {
+                                null -> {
+                                    Icon(
+                                        imageVector = Icons.Default.QuestionMark,
+                                        contentDescription = stringResource(R.string.error),
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                 }
-                                Text(text = text, style = MaterialTheme.typography.labelMedium)
+                                0 -> {
+                                    Icon(
+                                        imageVector = Icons.Default.Done,
+                                        contentDescription = stringResource(R.string.result_same_duration),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                                else -> {
+                                    val text = buildString {
+                                        append(if (difference > 0) '+' else '-')
+                                        append(abs(difference))
+                                        append('s')
+                                    }
+                                    Text(text = text, style = MaterialTheme.typography.labelMedium)
+                                }
                             }
                         }
                     }
@@ -449,7 +460,7 @@ fun PreviewLyricItem() {
         isLaunchedFromPowerAmp = true,
         preferredLyricsType = LyricsType.SYNCED,
         fixSongMetaData = true,
-        onLyricChosen = { _, _-> },
+        onLyricChosen = { _, _ -> },
         onEditLyrics = {},
         onFixMetadata = {})
 }

@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.math.abs
+import kotlin.math.absoluteValue
 
 @HiltViewModel
 class SearchResultViewmodel @Inject constructor(
@@ -66,8 +66,10 @@ class SearchResultViewmodel @Inject constructor(
         _searchResultData.update { currentData ->
             val sortedResults = when (sortOrder) {
                 ResultSortOrder.RELEVANCE -> originalSearchResult
-                ResultSortOrder.DURATION_DIFFERENCE -> originalSearchResult.sortedBy {
-                    abs(it.duration.minus(currentData?.trackDuration?.toDouble() ?: it.duration))
+                ResultSortOrder.DURATION_DIFFERENCE -> originalSearchResult.sortedBy { lyricsItem ->
+                    lyricsItem.duration?.let { lyricsDuration ->
+                        currentData?.trackDuration?.minus(lyricsDuration)?.absoluteValue
+                    } ?: 0.0
                 }
             }
             currentData?.copy(results = sortedResults)
